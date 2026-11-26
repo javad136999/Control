@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Activity,
   ArrowUpLeft,
@@ -20,8 +20,10 @@ import {
   Truck,
 } from "lucide-react";
 import MapPanel from "./components/MapPanel";
-import { demoIncidents, demoWeather, demoVehicles } from "./data/demo";
+import { demoIncidents, demoVehicles } from "./data/demo";
 import { createTelemetryClient } from "./services/telemetry";
+import { fetchCurrentWeather, formatPersianNumber, formatWindDirection } from "./services/weather";
+import type { WeatherReading, WeatherStatus } from "./services/weather";
 import type {
   ConnectionState,
   FireVehicle,
@@ -52,12 +54,16 @@ function tehranClock(now: Date) {
 
 function Header({
   connection,
+  weather,
+  weatherStatus,
   now,
   onRefresh,
   refreshEnabled,
   refreshLabel,
 }: {
   connection: ConnectionState;
+  weather: WeatherReading | null;
+  weatherStatus: WeatherStatus;
   now: Date;
   onRefresh: () => void;
   refreshEnabled: boolean;
@@ -77,13 +83,17 @@ function Header({
         </div>
       </div>
 
-      <div className="weather-brief" aria-label="آب‌وهوای نمایشی منطقه">
+      <div
+        className="weather-brief"
+        aria-label="آب‌وهوای عسلویه از سرویس هواشناسی"
+        title={weather ? `زمان گزارش سرویس: ${weather.observedAt}` : "برای فعال‌شدن هواشناسی زنده، WEATHERAPI_KEY را در تنظیمات Vercel وارد کنید."}
+      >
         <div className="weather-icon">
           <CloudSun size={19} />
         </div>
         <div className="weather-temp">
-          <strong>{demoWeather.temperatureC}°</strong>
-          <span>نیمه‌ابری</span>
+          <strong>{weather ? formatPersianNumber(weather.temperatureC, 1) : "—"}°</strong>
+          <span>{weather?.condition ?? (weatherStatus === "loading" ? "در حال دریافت" : "داده موجود نیست")}</span>
         </div>
         <div className="weather-divider" />
         <div className="wind-brief">
@@ -91,17 +101,18 @@ function Header({
             <Navigation
               size={16}
               fill="currentColor"
-              style={{ transform: `rotate(${demoWeather.windDegrees}deg)` }}
+              style={{ transform: `rotate(${weather?.windDegrees ?? 0}deg)` }}
             />
           </span>
           <span>
-            <b>{demoWeather.windSpeedKmh}</b>
+            <b>{weather ? formatPersianNumber(weather.windKph) : "—"}</b>
             <small>km/h</small>
           </span>
-          <span className="wind-direction">{demoWeather.windDirection}</span>
+          <span className="wind-direction">{weather ? formatWindDirection(weather.windDegrees) : "—"}</span>
         </div>
-        <div className="weather-sample">
-          <span /> نمونه
+        <div className={`weather-sample weather-state-${weatherStatus}`}>
+          <span />
+          {weatherStatus === "live" ? "زنده" : weatherStatus === "stale" ? "آخرین داده" : weatherStatus === "loading" ? "در حال دریافت" : "بدون اتصال"}
         </div>
       </div>
 
@@ -413,6 +424,9 @@ function App() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [incidents, setIncidents] = useState<Incident[]>(demoIncidents);
   const [now, setNow] = useState(() => new Date());
+  const [weather, setWeather] = useState<WeatherReading | null>(null);
+  const [weatherStatus, setWeatherStatus] = useState<WeatherStatus>("loading");
+  const lastWeather = useRef<WeatherReading | null>(null);
   const client = useMemo(() => createTelemetryClient(), []);
   const refreshEnabled = client.mode !== "websocket";
   const refreshLabel =
@@ -421,6 +435,17 @@ function App() {
       : client.mode === "demo"
         ? "بازنشانی داده‌های نمونه"
         : "داده از جریان زنده به‌روزرسانی می‌شود";
+  const refreshWeather = useCallback(async () => {
+    setWeatherStatus(lastWeather.current ? "stale" : "loading");
+    try {
+      const latest = await fetchCurrentWeather();
+      lastWeather.current = latest;
+      setWeather(latest);
+      setWeatherStatus("live");
+    } catch {
+      setWeatherStatus(lastWeather.current ? "stale" : "offline");
+    }
+  }, []);
 
   useEffect(() => {
     const stop = client.start(
@@ -433,8 +458,14 @@ function App() {
     const timer = window.setInterval(() => setNow(new Date()), 1_000);
     return () => window.clearInterval(timer);
   }, []);
+  useEffect(() => {
+    void refreshWeather();
+    const timer = window.setInterval(() => void refreshWeather(), 5 * 60 * 1_000);
+    return () => window.clearInterval(timer);
+  }, [refreshWeather]);
 
   const refresh = () => {
+    void refreshWeather();
     if (client.mode === "api" && client.refresh)
       void client.refresh(
         (nextVehicles) => setVehicles(nextVehicles),
@@ -457,6 +488,8 @@ function App() {
     <div className="app-shell">
       <Header
         connection={connection}
+        weather={weather}
+        weatherStatus={weatherStatus}
         now={now}
         onRefresh={refresh}
         refreshEnabled={refreshEnabled}
@@ -470,7 +503,7 @@ function App() {
           <span>محدودهٔ عملیاتی</span>
           <ChevronLeft size={13} />
           <strong>منطقهٔ پتروشیمی عسلویه</strong>
-          <span className="location-coords">27.50° N&nbsp; 52.60° E</span>
+          <span className="location-coords">27.55° N&nbsp; 52.56° E</span>
         </div>
         <div className="strip-right">
           <span>
@@ -478,12 +511,12 @@ function App() {
           </span>
           <i />
           <span>
-            <Thermometer size={14} /> رطوبت {demoWeather.humidity}٪
+            <Thermometer size={14} /> رطوبت {weather ? formatPersianNumber(weather.humidity) : "—"}٪
           </span>
           <i />
           <span>
-            <span className="demo-inline-dot" />
-            مقادیر محیطی: نمونه
+            <span className={weatherStatus === "live" ? "weather-live-dot" : "demo-inline-dot"} />
+            هواشناسی: {weatherStatus === "live" ? "زنده" : weatherStatus === "stale" ? "آخرین داده" : weatherStatus === "loading" ? "در حال دریافت" : "در دسترس نیست"}
           </span>
         </div>
       </div>
@@ -498,6 +531,8 @@ function App() {
           selectedId={selectedId}
           onSelect={setSelectedId}
           connection={connection}
+          weather={weather}
+          weatherStatus={weatherStatus}
         />
         <FleetRail
           vehicles={vehicles}

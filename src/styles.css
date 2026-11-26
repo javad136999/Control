@@ -1838,3 +1838,121 @@ body {
     line-height: 1.4;
   }
 }
+
+
+/* Live-weather state labels and intentionally simulated fire-engine pulses. */
+.weather-state-live {
+  color: #347c48 !important;
+}
+.weather-state-live > span {
+  background: #3d9a57;
+  box-shadow: 0 0 7px rgba(61, 154, 87, 0.45);
+}
+.weather-state-stale {
+  color: #9a6a17 !important;
+}
+.weather-state-stale > span {
+  background: #c88b26;
+}
+.weather-state-offline {
+  color: #a73e37 !important;
+}
+.weather-state-offline > span {
+  background: #cf5147;
+}
+.weather-live-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #3d9a57;
+  box-shadow: 0 0 7px rgba(61, 154, 87, 0.45);
+}
+.plant-label-tooltip {
+  background: rgba(255, 255, 255, 0.95) !important;
+  border: 1px solid rgba(82, 123, 21, 0.35) !important;
+  border-radius: 6px !important;
+  color: #3e5e19 !important;
+  box-shadow: 0 2px 7px rgba(28, 52, 70, 0.13) !important;
+  padding: 3px 6px !important;
+  font: 8px "Vazirmatn", sans-serif !important;
+  white-space: nowrap;
+}
+.plant-label-tooltip:before {
+  border-top-color: rgba(255, 255, 255, 0.95) !important;
+}
+.map-vehicle {
+  width: 50px;
+  height: 50px;
+}
+.map-vehicle-core {
+  width: 42px;
+  height: 32px;
+  border: 1px solid #b63d35;
+  border-radius: 8px;
+  background: #fff !important;
+  color: #c84237;
+  box-shadow: 0 2px 6px rgba(25, 44, 57, 0.24);
+}
+.map-vehicle-core svg {
+  width: 36px;
+  height: 23px;
+}
+.map-vehicle-simulated:before {
+  inset: 0;
+  background: rgba(81, 157, 49, 0.1);
+  border: 1px solid rgba(75, 153, 55, 0.7);
+  box-shadow: 0 0 0 0 rgba(75, 153, 55, 0.33);
+  animation: demoVehiclePulse 1.65s ease-out infinite;
+}
+.map-vehicle-simulated:after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 3px;
+  right: 3px;
+  width: 8px;
+  height: 8px;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  background: #39a852;
+  box-shadow: 0 0 0 2px rgba(57, 168, 82, 0.18);
+  animation: demoStatusBlink 1.1s ease-in-out infinite;
+}
+.map-vehicle-live:before {
+  inset: 2px;
+  background: rgba(37, 129, 154, 0.1);
+  border-color: rgba(37, 129, 154, 0.65);
+  box-shadow: 0 1px 9px rgba(37, 129, 154, 0.25);
+}
+.map-vehicle-live .map-vehicle-core {
+  border-color: #25819a;
+}
+.map-legend .legend-demo-truck {
+  width: 8px;
+  height: 8px;
+  border: 1px solid #4b9937;
+  background: rgba(75, 153, 55, 0.16);
+  box-shadow: 0 0 0 2px rgba(75, 153, 55, 0.1);
+}
+@keyframes demoVehiclePulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(75, 153, 55, 0.3);
+  }
+  72% {
+    box-shadow: 0 0 0 9px rgba(75, 153, 55, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(75, 153, 55, 0);
+  }
+}
+@keyframes demoStatusBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.42; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-vehicle-simulated:before,
+  .map-vehicle-simulated:after {
+    animation: none;
+  }
+}

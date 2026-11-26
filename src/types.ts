@@ -12,6 +12,8 @@ export interface FireVehicle {
   crew: number;
   updatedAt: string;
   source: VehicleSource;
+  /** Display-only label for a demo cluster; live telemetry does not require it. */
+  facilityLabel?: string;
 }
 
 export type ConnectionState = "demo" | "connecting" | "live" | "offline";
