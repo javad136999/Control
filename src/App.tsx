@@ -85,8 +85,8 @@ function Header({
 
       <div
         className="weather-brief"
-        aria-label="آب‌وهوای عسلویه از سرویس هواشناسی"
-        title={weather ? `زمان گزارش سرویس: ${weather.observedAt}` : "برای فعال‌شدن هواشناسی زنده، WEATHERAPI_KEY را در تنظیمات Vercel وارد کنید."}
+        aria-label="آب‌وهوای عسلویه از Open-Meteo"
+        title={weather ? `منبع: Open-Meteo · زمان داده: ${weather.observedAt}` : "برای فعال‌شدن سرویس تجاری، OPEN_METEO_API_KEY را در تنظیمات Vercel وارد کنید."}
       >
         <div className="weather-icon">
           <CloudSun size={19} />
@@ -554,6 +554,9 @@ function App() {
         </span>
         <span className="bottom-separator" />
         <span>نقشه: OpenStreetMap</span>
+        <span>
+          هواشناسی: <a className="weather-source-link" href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>
+        </span>
         <span className="bottom-spacer" />
         <span>نسخهٔ اولیه · آماده برای اتصال سرور و پایگاه‌داده</span>
       </footer>

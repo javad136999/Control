@@ -1321,6 +1321,14 @@ button {
   font-weight: 500;
   color: #c5cf8e;
 }
+.weather-source-link {
+  color: #b9c28f;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+}
+.weather-source-link:hover {
+  color: var(--signal);
+}
 .bottom-separator {
   height: 12px;
   width: 1px;
