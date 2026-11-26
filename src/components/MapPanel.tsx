@@ -3,6 +3,7 @@ import {
   CircleMarker,
   MapContainer,
   Marker,
+  Polygon,
   Popup,
   TileLayer,
   Tooltip,
@@ -24,10 +25,19 @@ import type { ConnectionState, FireVehicle } from "../types";
 const basePosition: [number, number] = [27.5, 52.6];
 const incidentPosition: [number, number] = [27.504, 52.614];
 
-function vehicleIcon(status: FireVehicle["status"], selected: boolean) {
+function vehicleIcon(
+  status: FireVehicle["status"],
+  selected: boolean,
+  type: string,
+) {
+  const vehicleGlyph = type.includes("امداد")
+    ? '<path d="M3 8h11v10H3zM14 11h4l3 3v4h-7z" fill="currentColor"/><path d="M8.5 10v5m-2.5-2.5h5" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/><circle cx="7" cy="19" r="1.7" fill="#fff"/><circle cx="17" cy="19" r="1.7" fill="#fff"/>'
+    : type.includes("پشتیبانی")
+      ? '<path d="M3 9h10v8H3zM13 12h4l3 2.5V17h-7z" fill="currentColor"/><path d="M6 7h4v2H6zM6 12h4" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="6.5" cy="18.5" r="1.7" fill="#fff"/><circle cx="17" cy="18.5" r="1.7" fill="#fff"/>'
+      : '<path d="M2.5 7h11v10h-11zM13.5 10.5h4l3.5 3.2V17h-7.5zM4.5 5h7" fill="currentColor"/><path d="M4.5 9.5h7" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="6.5" cy="18.5" r="1.7" fill="#fff"/><circle cx="17.5" cy="18.5" r="1.7" fill="#fff"/>';
   return L.divIcon({
     className: `vehicle-map-icon ${selected ? "is-selected" : ""}`,
-    html: `<span class="map-vehicle map-vehicle-${status}"><span class="map-vehicle-core"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h10.5v10H3zM13.5 11h4l3 3v3.5h-7zM7 17.5a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6Zm11 0a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6Z" fill="currentColor"/></svg></span></span>`,
+    html: `<span class="map-vehicle map-vehicle-${status}"><span class="map-vehicle-core"><svg viewBox="0 0 24 24" aria-hidden="true">${vehicleGlyph}</svg></span></span>`,
     iconSize: [40, 40],
     iconAnchor: [20, 20],
     tooltipAnchor: [0, -18],
@@ -76,7 +86,7 @@ function MapPanel({
     import.meta.env.VITE_MAP_TILE_URL ||
     "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
   return (
-    <section className="map-stage" aria-label="نقشهٔ منطقهٔ عملیاتی عسلویه">
+    <section className="map-stage" aria-label="نقشهٔ محدودهٔ شرکت‌های پتروشیمی عسلویه">
       <MapContainer
         center={basePosition}
         zoom={12}
@@ -92,6 +102,34 @@ function MapPanel({
         />
         <ZoomControl position="bottomleft" />
         <MapCamera vehicle={selectedVehicle} />
+        <Polygon
+          positions={[
+            [27.512, 52.568],
+            [27.532, 52.574],
+            [27.539, 52.596],
+            [27.529, 52.620],
+            [27.510, 52.614],
+            [27.502, 52.590],
+          ]}
+          pathOptions={{
+            color: "#bd741b",
+            weight: 2,
+            fillColor: "#f1b95d",
+            fillOpacity: 0.18,
+            dashArray: "7 5",
+          }}
+        >
+          <Tooltip sticky>محدودهٔ تقریبی مجتمع‌های پتروشیمی پارس</Tooltip>
+          <Popup>
+            <strong>محدودهٔ مجتمع‌های پتروشیمی عسلویه</strong>
+            <br />
+            جانمایی کلی برای نمایش نقشه؛ مرز قطعات شرکت‌ها تقریبی است و باید با فایل GIS رسمی تطبیق داده شود.
+            <br />
+            <a href="https://oilindustry.ir/Home/showwiki/88" target="_blank" rel="noreferrer">
+              مشاهدهٔ نقشهٔ جانمایی منتشرشده
+            </a>
+          </Popup>
+        </Polygon>
         <CircleMarker
           center={incidentPosition}
           radius={9}
@@ -120,7 +158,7 @@ function MapPanel({
           <Marker
             key={vehicle.id}
             position={[vehicle.latitude, vehicle.longitude]}
-            icon={vehicleIcon(vehicle.status, vehicle.id === selectedId)}
+            icon={vehicleIcon(vehicle.status, vehicle.id === selectedId, vehicle.type)}
             eventHandlers={{ click: () => onSelect(vehicle.id) }}
           >
             <Tooltip direction="top" offset={[0, -12]}>
@@ -207,6 +245,10 @@ function MapPanel({
         <span>
           <i className="legend-incident" />
           رخداد نمونه
+        </span>
+        <span>
+          <i className="legend-zone" />
+          محدودهٔ تقریبی مجتمع‌ها
         </span>
       </div>
       {selectedVehicle && (

@@ -71,9 +71,9 @@ function Header({
         </div>
         <div className="brand-copy">
           <strong>
-            اتاق فرمان <span>آتش‌نشانی</span>
+            اتاق کنترل <span>آتش‌نشانی</span>
           </strong>
-          <small>مرکز عملیات منطقهٔ پتروشیمی عسلویه</small>
+          <small>شرکت‌های پتروشیمی عسلویه</small>
         </div>
       </div>
 

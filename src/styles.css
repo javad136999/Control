@@ -1597,3 +1597,244 @@ button {
     gap: 5px;
   }
 }
+
+
+/* Brighter command-room palette */
+:root {
+  color: #23364a;
+  background: #f1f5f8;
+  --bg: #f1f5f8;
+  --panel: #ffffff;
+  --panel-2: #f6f9fb;
+  --line: rgba(32, 55, 75, 0.12);
+  --muted: #647487;
+  --text: #23364a;
+  --signal: #5b850b;
+  --amber: #b8791d;
+  --red: #cf5147;
+  --blue: #25819a;
+  --green: #39864c;
+}
+body {
+  background: radial-gradient(ellipse at 48% -25%, rgba(88, 132, 11, 0.08), transparent 47%), var(--bg);
+  color: var(--text);
+}
+.topbar,
+.dashboard-strip,
+.bottom-status {
+  background: rgba(255, 255, 255, 0.97);
+}
+.topbar {
+  box-shadow: 0 2px 12px rgba(26, 48, 65, 0.045);
+}
+.brand-copy strong,
+.weather-temp strong,
+.wind-brief b,
+.strip-location strong,
+.rail-heading h2,
+.summary-number b,
+.incident-card h3,
+.map-head-card strong,
+.wind-card-body > strong,
+.selected-vehicle-float b,
+.fleet-count > b,
+.fleet-stat-row b,
+.vehicle-info strong,
+.fleet-footer-card > div strong {
+  color: #23364a;
+}
+.brand-copy small,
+.weather-temp span,
+.wind-direction,
+.clock-block,
+.operator-chip,
+.dashboard-strip,
+.eyebrow,
+.summary-number span,
+.section-line,
+.subtle-button,
+.incident-priority,
+.incident-topline time,
+.incident-card p,
+.incident-id,
+.operation-readiness > small,
+.rail-footnote,
+.map-head-card small,
+.wind-card-head,
+.wind-card-body > span:last-child,
+.selected-vehicle-float small,
+.fleet-count > span:nth-child(2),
+.fleet-live-indicator,
+.fleet-stat-row span,
+.filter-tabs button,
+.vehicle-info small,
+.vehicle-side,
+.vehicle-side small,
+.fleet-footer-card,
+.fleet-footer-card > div small,
+.fleet-hint,
+.bottom-status {
+  color: #68798b;
+}
+.dashboard-strip {
+  border-color: rgba(32, 55, 75, 0.1);
+}
+.panel {
+  background: linear-gradient(160deg, #ffffff, #f9fbfc);
+  border-color: rgba(32, 55, 75, 0.12);
+  box-shadow: 0 8px 24px rgba(28, 52, 70, 0.055);
+}
+.weather-brief,
+.incident-summary,
+.operation-readiness,
+.fleet-footer-card,
+.map-title-icon,
+.map-wind-card .wind-compass,
+.vehicle-mark,
+.fleet-filter,
+.vehicle-card.selected {
+  background-color: rgba(91, 133, 11, 0.055);
+}
+.incident-card,
+.filter-tabs,
+.filter-tabs button.active,
+.vehicle-card:hover {
+  background: #f2f6f8;
+}
+.incident-card {
+  border-color: rgba(32, 55, 75, 0.1);
+}
+.filter-tabs {
+  border-color: rgba(32, 55, 75, 0.12);
+}
+.filter-tabs button.active {
+  color: #405e08;
+  background: #e8f0d8;
+}
+.filter-tabs button.active span {
+  color: #5b850b;
+}
+.vehicle-card.selected {
+  border-color: rgba(91, 133, 11, 0.25);
+  background: #f1f6e8;
+}
+.icon-button,
+.search-mini {
+  background: #f5f8fa;
+  color: #52677a;
+  border-color: rgba(32, 55, 75, 0.13);
+}
+.icon-button:disabled {
+  color: #97a4ae;
+}
+.operator-chip {
+  border-color: var(--line);
+}
+.map-stage {
+  background: #e4ebef;
+  border-color: rgba(32, 55, 75, 0.16);
+  box-shadow: 0 8px 25px rgba(28, 52, 70, 0.08);
+}
+.operations-map {
+  background: #e9eff2;
+}
+.operations-map .leaflet-tile-pane {
+  filter: saturate(0.85) brightness(1.07) contrast(0.96);
+}
+.operations-map .leaflet-control-zoom {
+  border-color: rgba(32, 55, 75, 0.18) !important;
+  box-shadow: 0 4px 14px rgba(26, 48, 65, 0.18) !important;
+}
+.operations-map .leaflet-control-zoom a {
+  background: #ffffff !important;
+  color: #34495c !important;
+  border-color: rgba(32, 55, 75, 0.12) !important;
+}
+.operations-map .leaflet-control-zoom a:hover {
+  background: #f2f7e8 !important;
+  color: var(--signal) !important;
+}
+.operations-map .leaflet-control-attribution {
+  background: rgba(255, 255, 255, 0.88) !important;
+  color: #637487 !important;
+}
+.operations-map .leaflet-control-attribution a {
+  color: #4c7207 !important;
+}
+.map-head-card,
+.map-wind-card,
+.map-legend,
+.selected-vehicle-float {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(32, 55, 75, 0.14);
+  box-shadow: 0 5px 18px rgba(28, 52, 70, 0.15);
+}
+.map-live-tag,
+.map-bottom-note,
+.map-compass {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(32, 55, 75, 0.15);
+  box-shadow: 0 3px 12px rgba(28, 52, 70, 0.12);
+}
+.map-live-tag {
+  color: #6b521d;
+}
+.map-compass {
+  color: #41610a;
+}
+.map-compass span {
+  color: #66788a;
+}
+.map-legend,
+.map-bottom-note {
+  color: #43576b;
+}
+.legend-title {
+  color: #637487;
+}
+.map-legend .legend-zone {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: rgba(223, 156, 51, 0.35);
+  border: 1px dashed #bd741b;
+  box-shadow: none;
+}
+.sample-label {
+  color: #76500d;
+  background: #fff2d7;
+}
+.incident-map-tooltip {
+  background: #fff !important;
+  color: #8c302a !important;
+  border-color: rgba(207, 81, 71, 0.4) !important;
+}
+.incident-map-tooltip:before {
+  border-top-color: #fff !important;
+}
+.selected-vehicle-float button {
+  color: #52677a;
+}
+.readiness-track {
+  background: #e5ebee;
+}
+.vehicle-mark {
+  color: #4d7407;
+}
+.vehicle-mark.status-responding {
+  color: #9a6611;
+}
+.vehicle-mark.status-on_scene {
+  color: #24788c;
+}
+.bottom-status {
+  border-color: var(--line);
+}
+@media (max-width: 680px) {
+  .map-legend {
+    max-width: calc(100% - 16px);
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    line-height: 1.4;
+  }
+}
