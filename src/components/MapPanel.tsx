@@ -1,0 +1,241 @@
+import { useEffect } from "react";
+import {
+  CircleMarker,
+  MapContainer,
+  Marker,
+  Popup,
+  TileLayer,
+  Tooltip,
+  ZoomControl,
+  useMap,
+} from "react-leaflet";
+import L from "leaflet";
+import {
+  Crosshair,
+  Layers,
+  LocateFixed,
+  MapPin,
+  Navigation,
+  Radio,
+  Wind,
+} from "lucide-react";
+import type { ConnectionState, FireVehicle } from "../types";
+
+const basePosition: [number, number] = [27.5, 52.6];
+const incidentPosition: [number, number] = [27.504, 52.614];
+
+function vehicleIcon(status: FireVehicle["status"], selected: boolean) {
+  return L.divIcon({
+    className: `vehicle-map-icon ${selected ? "is-selected" : ""}`,
+    html: `<span class="map-vehicle map-vehicle-${status}"><span class="map-vehicle-core"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h10.5v10H3zM13.5 11h4l3 3v3.5h-7zM7 17.5a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6Zm11 0a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6Z" fill="currentColor"/></svg></span></span>`,
+    iconSize: [40, 40],
+    iconAnchor: [20, 20],
+    tooltipAnchor: [0, -18],
+  });
+}
+
+function MapCamera({ vehicle }: { vehicle?: FireVehicle }) {
+  const map = useMap();
+  const latitude = vehicle?.latitude;
+  const longitude = vehicle?.longitude;
+  useEffect(() => {
+    if (latitude !== undefined && longitude !== undefined)
+      map.flyTo([latitude, longitude], Math.max(map.getZoom(), 14), {
+        duration: 0.8,
+      });
+  }, [latitude, longitude, map]);
+  return null;
+}
+
+function MapPanel({
+  vehicles,
+  selectedId,
+  onSelect,
+  connection,
+}: {
+  vehicles: FireVehicle[];
+  selectedId: string | null;
+  onSelect: (id: string | null) => void;
+  connection: ConnectionState;
+}) {
+  const selectedVehicle = vehicles.find((vehicle) => vehicle.id === selectedId);
+  const hasLiveVehicles = vehicles.some((vehicle) => vehicle.source === "live");
+  const mapMessage =
+    connection === "live"
+      ? "موقعیت GPS زنده"
+      : connection === "connecting"
+        ? hasLiveVehicles
+          ? "در انتظار موقعیت تازه"
+          : "در انتظار GPS"
+        : connection === "offline"
+          ? hasLiveVehicles
+            ? "ارتباط قطع · آخرین موقعیت"
+            : "API قطع · دادهٔ نمونه"
+          : "موقعیت‌ها نمایشی‌اند";
+  const tileUrl =
+    import.meta.env.VITE_MAP_TILE_URL ||
+    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+  return (
+    <section className="map-stage" aria-label="نقشهٔ منطقهٔ عملیاتی عسلویه">
+      <MapContainer
+        center={basePosition}
+        zoom={12}
+        minZoom={9}
+        maxZoom={18}
+        zoomControl={false}
+        scrollWheelZoom
+        className="operations-map"
+      >
+        <TileLayer
+          url={tileUrl}
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        />
+        <ZoomControl position="bottomleft" />
+        <MapCamera vehicle={selectedVehicle} />
+        <CircleMarker
+          center={incidentPosition}
+          radius={9}
+          pathOptions={{
+            color: "#ef5a47",
+            fillColor: "#ef5a47",
+            fillOpacity: 0.8,
+            weight: 3,
+          }}
+        >
+          <Tooltip
+            direction="top"
+            offset={[0, -8]}
+            permanent
+            className="incident-map-tooltip"
+          >
+            رخداد نمونه
+          </Tooltip>
+          <Popup>
+            <strong>نقطهٔ رخداد نمایشی</strong>
+            <br />
+            مکان نمونه؛ تا اتصال سامانهٔ رخداد واقعی معتبر نیست.
+          </Popup>
+        </CircleMarker>
+        {vehicles.map((vehicle) => (
+          <Marker
+            key={vehicle.id}
+            position={[vehicle.latitude, vehicle.longitude]}
+            icon={vehicleIcon(vehicle.status, vehicle.id === selectedId)}
+            eventHandlers={{ click: () => onSelect(vehicle.id) }}
+          >
+            <Tooltip direction="top" offset={[0, -12]}>
+              {vehicle.callsign} ·{" "}
+              {vehicle.source === "demo"
+                ? "نمونه"
+                : connection === "live"
+                  ? "GPS"
+                  : "آخرین GPS"}
+            </Tooltip>
+            <Popup className="vehicle-popup">
+              <strong>{vehicle.callsign}</strong>
+              <br />
+              {vehicle.type}
+              <br />
+              <span>
+                {vehicle.source === "demo"
+                  ? "موقعیت نمایشی؛ GPS متصل نیست"
+                  : connection === "live"
+                    ? "موقعیت دریافتی از API"
+                    : "آخرین موقعیت دریافت‌شده؛ ارتباط قطع یا در انتظار داده است"}
+              </span>
+            </Popup>
+          </Marker>
+        ))}
+      </MapContainer>
+
+      <div className="map-head-card">
+        <div className="map-title-icon">
+          <MapPin size={16} />
+        </div>
+        <div>
+          <small>نقشهٔ عملیاتی</small>
+          <strong>محدودهٔ پتروشیمی عسلویه</strong>
+        </div>
+        <span className="map-layer-label">
+          <Layers size={12} /> OSM
+        </span>
+      </div>
+      <div className={`map-live-tag status-${connection}`}>
+        <span
+          className={connection === "live" ? "live-pulse green" : "live-pulse"}
+        />
+        {mapMessage}
+      </div>
+      <div className="map-compass">
+        <span>N</span>
+        <Navigation size={19} fill="currentColor" />
+      </div>
+      <div className="map-wind-card">
+        <div className="wind-card-head">
+          <Wind size={15} />
+          <span>باد غالب</span>
+          <span className="sample-label">نمونه</span>
+        </div>
+        <div className="wind-card-body">
+          <span className="wind-compass">
+            <Navigation
+              size={17}
+              fill="currentColor"
+              style={{ transform: "rotate(270deg)" }}
+            />
+          </span>
+          <strong>
+            ۱۸ <small>km/h</small>
+          </strong>
+          <span>از غرب</span>
+        </div>
+      </div>
+      <div className="map-legend">
+        <span className="legend-title">راهنما</span>
+        <span>
+          <i className="legend-ready" />
+          آماده
+        </span>
+        <span>
+          <i className="legend-dispatch" />
+          در مسیر
+        </span>
+        <span>
+          <i className="legend-onscene" />
+          در محل
+        </span>
+        <span>
+          <i className="legend-incident" />
+          رخداد نمونه
+        </span>
+      </div>
+      {selectedVehicle && (
+        <div className="selected-vehicle-float">
+          <span className={`float-status status-${selectedVehicle.status}`}>
+            <Radio size={14} />
+          </span>
+          <div>
+            <b>{selectedVehicle.callsign}</b>
+            <small>
+              {selectedVehicle.source === "demo"
+                ? "موقعیت نمونه"
+                : connection === "live"
+                  ? "GPS متصل"
+                  : "آخرین GPS · ارتباط قطع یا در انتظار"}{" "}
+              · {selectedVehicle.updatedAt}
+            </small>
+          </div>
+          <button aria-label="پاک‌کردن انتخاب" onClick={() => onSelect(null)}>
+            <LocateFixed size={15} />
+          </button>
+        </div>
+      )}
+      <div className="map-bottom-note">
+        <Crosshair size={13} />
+        <span>نشانه‌های خودرو و رخداد در این نما آزمایشی هستند.</span>
+      </div>
+    </section>
+  );
+}
+
+export default MapPanel;

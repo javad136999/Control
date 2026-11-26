@@ -1,0 +1,33 @@
+.icon-button:disabled {
+  color: #626a5c;
+  opacity: 0.62;
+  cursor: not-allowed;
+}
+
+.fleet-live-indicator.stale {
+  color: #e28b77;
+}
+
+.fleet-live-indicator.stale i,
+.fleet-live-indicator.offline i {
+  background: var(--red);
+}
+
+.fleet-live-indicator.offline {
+  color: #d8997f;
+}
+
+.map-live-tag.status-live {
+  color: #9ccc83;
+  border-color: rgba(121, 184, 121, 0.24);
+}
+
+.map-live-tag.status-connecting {
+  color: #8cc3cd;
+  border-color: rgba(85, 166, 184, 0.24);
+}
+
+.map-live-tag.status-offline {
+  color: #e28b77;
+  border-color: rgba(226, 96, 75, 0.3);
+}

@@ -1,0 +1,92 @@
+import type { FireVehicle, Incident } from "../types";
+
+export const demoVehicles: FireVehicle[] = [
+  {
+    id: "F-01",
+    callsign: "آذرخش ۱",
+    type: "خودروی سنگین آتش‌نشانی",
+    status: "responding",
+    latitude: 27.512,
+    longitude: 52.604,
+    heading: 242,
+    crew: 4,
+    updatedAt: "۲۲ ثانیه پیش",
+    source: "demo",
+  },
+  {
+    id: "F-02",
+    callsign: "آذرخش ۲",
+    type: "خودروی امداد و نجات",
+    status: "available",
+    latitude: 27.478,
+    longitude: 52.566,
+    heading: 18,
+    crew: 3,
+    updatedAt: "۴۸ ثانیه پیش",
+    source: "demo",
+  },
+  {
+    id: "F-03",
+    callsign: "پشتیبان ۱",
+    type: "خودروی پشتیبانی",
+    status: "on_scene",
+    latitude: 27.491,
+    longitude: 52.632,
+    heading: 116,
+    crew: 2,
+    updatedAt: "۱ دقیقه پیش",
+    source: "demo",
+  },
+  {
+    id: "F-04",
+    callsign: "آذرخش ۳",
+    type: "خودروی سنگین آتش‌نشانی",
+    status: "available",
+    latitude: 27.537,
+    longitude: 52.589,
+    heading: 304,
+    crew: 4,
+    updatedAt: "۳ دقیقه پیش",
+    source: "demo",
+  },
+];
+
+export const demoIncidents: Incident[] = [
+  {
+    id: "IN-2408",
+    code: "IN-2408",
+    title: "گزارش دود در واحد عملیاتی",
+    location: "محدودهٔ غربی ـ نقطهٔ نمایشی",
+    time: "۱۴:۳۲",
+    priority: "critical",
+    status: "active",
+  },
+  {
+    id: "IN-2407",
+    code: "IN-2407",
+    title: "بازدید ایمنی مسیر دسترسی",
+    location: "محور جنوبی ـ نقطهٔ نمایشی",
+    time: "۱۴:۱۷",
+    priority: "high",
+    status: "acknowledged",
+  },
+  {
+    id: "IN-2406",
+    code: "IN-2406",
+    title: "آمادگی خودروی پشتیبانی",
+    location: "پایگاه نمونه",
+    time: "۱۳:۵۸",
+    priority: "normal",
+    status: "active",
+  },
+];
+
+export const demoWeather = {
+  label: "نیمه‌ابری",
+  temperatureC: 31,
+  humidity: 62,
+  windDirection: "غربی",
+  windDegrees: 270,
+  windSpeedKmh: 18,
+  source: "نمونهٔ نمایشی",
+};
