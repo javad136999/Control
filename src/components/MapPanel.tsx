@@ -28,7 +28,7 @@ import type { WeatherReading, WeatherStatus } from "../services/weather";
 
 const basePosition: [number, number] = [27.5515, 52.5592];
 const incidentPosition: [number, number] = [27.5530, 52.5467];
-const mapStyle = import.meta.env.VITE_MAP_TILE_URL || "https://tiles.openfreemap.org/styles/positron";
+const mapStyle = import.meta.env.VITE_MAP_TILE_URL || "https://tiles.openfreemap.org/styles/liberty";
 const mapAttribution =
   '&copy; <a href="https://openfreemap.org/">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/">OpenMapTiles</a> · Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
 setWorkerUrl(mapWorkerUrl);
@@ -56,9 +56,9 @@ function vehicleIcon(status: FireVehicle["status"], selected: boolean, demo: boo
   return L.divIcon({
     className: `vehicle-map-icon ${selected ? "is-selected" : ""}`,
     html: `<span class="map-vehicle map-vehicle-${status} ${demo ? "map-vehicle-simulated" : "map-vehicle-live"}"><span class="map-vehicle-core">${fireTruckSvg}</span></span>`,
-    iconSize: [50, 50],
-    iconAnchor: [25, 25],
-    tooltipAnchor: [0, -22],
+    iconSize: [38, 38],
+    iconAnchor: [19, 19],
+    tooltipAnchor: [0, -18],
   });
 }
 
