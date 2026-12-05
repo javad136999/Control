@@ -1848,11 +1848,11 @@ body {
 }
 
 
-/* Live-weather state labels and intentionally simulated fire-engine pulses. */
-.weather-state-live {
+/* Forecast-state labels and intentionally simulated fire-engine pulses. */
+.weather-state-forecast {
   color: #347c48 !important;
 }
-.weather-state-live > span {
+.weather-state-forecast > span {
   background: #3d9a57;
   box-shadow: 0 0 7px rgba(61, 154, 87, 0.45);
 }
@@ -1868,7 +1868,7 @@ body {
 .weather-state-offline > span {
   background: #cf5147;
 }
-.weather-live-dot {
+.weather-forecast-dot {
   display: inline-block;
   width: 6px;
   height: 6px;

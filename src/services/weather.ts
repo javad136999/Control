@@ -4,10 +4,10 @@ export interface WeatherReading {
   windKph: number;
   windDegrees: number;
   condition: string;
-  observedAt: string;
+  forecastAt: string;
 }
 
-export type WeatherStatus = "loading" | "live" | "stale" | "offline";
+export type WeatherStatus = "loading" | "forecast" | "stale" | "offline";
 
 const windDirections = [
   "شمال",
@@ -42,7 +42,7 @@ function isWeatherReading(value: unknown): value is WeatherReading {
     typeof reading.windDegrees === "number" &&
     Number.isFinite(reading.windDegrees) &&
     typeof reading.condition === "string" &&
-    typeof reading.observedAt === "string"
+    typeof reading.forecastAt === "string"
   );
 }
 
@@ -55,7 +55,7 @@ export async function fetchCurrentWeather(
   });
   const payload: unknown = await response.json().catch(() => null);
   if (!response.ok || !isWeatherReading(payload)) {
-    throw new Error("Current weather is unavailable");
+    throw new Error("Weather forecast is unavailable");
   }
   return payload;
 }

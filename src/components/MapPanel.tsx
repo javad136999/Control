@@ -220,7 +220,7 @@ function MapPanel({
         <div className="wind-card-head">
           <Wind size={15} /><span>باد غالب</span>
           <span className={`sample-label weather-state-${weatherStatus}`}>
-            {weatherStatus === "live" ? "زنده" : weatherStatus === "stale" ? "آخرین داده" : weatherStatus === "loading" ? "در حال دریافت" : "بدون اتصال"}
+            {weatherStatus === "forecast" ? "پیش‌بینی" : weatherStatus === "stale" ? "آخرین پیش‌بینی" : weatherStatus === "loading" ? "در حال دریافت" : "بدون اتصال"}
           </span>
         </div>
         <div className="wind-card-body">

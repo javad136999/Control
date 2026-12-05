@@ -85,8 +85,8 @@ function Header({
 
       <div
         className="weather-brief"
-        aria-label="آب‌وهوای عسلویه از Open-Meteo"
-        title={weather ? `منبع: Open-Meteo · زمان داده: ${weather.observedAt}` : "برای فعال‌شدن سرویس تجاری، OPEN_METEO_API_KEY را در تنظیمات Vercel وارد کنید."}
+        aria-label="پیش‌بینی آب‌وهوای عسلویه از MET Norway"
+        title={weather ? `منبع: MET Norway · زمان پیش‌بینی: ${weather.forecastAt}` : "پیش‌بینی هواشناسی از MET Norway هنوز دریافت نشده است."}
       >
         <div className="weather-icon">
           <CloudSun size={19} />
@@ -112,7 +112,7 @@ function Header({
         </div>
         <div className={`weather-sample weather-state-${weatherStatus}`}>
           <span />
-          {weatherStatus === "live" ? "زنده" : weatherStatus === "stale" ? "آخرین داده" : weatherStatus === "loading" ? "در حال دریافت" : "بدون اتصال"}
+          {weatherStatus === "forecast" ? "پیش‌بینی" : weatherStatus === "stale" ? "آخرین پیش‌بینی" : weatherStatus === "loading" ? "در حال دریافت" : "بدون اتصال"}
         </div>
       </div>
 
@@ -441,7 +441,7 @@ function App() {
       const latest = await fetchCurrentWeather();
       lastWeather.current = latest;
       setWeather(latest);
-      setWeatherStatus("live");
+      setWeatherStatus("forecast");
     } catch {
       setWeatherStatus(lastWeather.current ? "stale" : "offline");
     }
@@ -515,8 +515,8 @@ function App() {
           </span>
           <i />
           <span>
-            <span className={weatherStatus === "live" ? "weather-live-dot" : "demo-inline-dot"} />
-            هواشناسی: {weatherStatus === "live" ? "زنده" : weatherStatus === "stale" ? "آخرین داده" : weatherStatus === "loading" ? "در حال دریافت" : "در دسترس نیست"}
+            <span className={weatherStatus === "forecast" ? "weather-forecast-dot" : "demo-inline-dot"} />
+            هواشناسی: {weatherStatus === "forecast" ? "پیش‌بینی" : weatherStatus === "stale" ? "آخرین پیش‌بینی" : weatherStatus === "loading" ? "در حال دریافت" : "در دسترس نیست"}
           </span>
         </div>
       </div>
@@ -555,7 +555,7 @@ function App() {
         <span className="bottom-separator" />
         <span>نقشه: OpenStreetMap</span>
         <span>
-          هواشناسی: <a className="weather-source-link" href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>
+          هواشناسی: <a className="weather-source-link" href="https://api.met.no/" target="_blank" rel="noreferrer">MET Norway</a>
         </span>
         <span className="bottom-spacer" />
         <span>نسخهٔ اولیه · آماده برای اتصال سرور و پایگاه‌داده</span>
