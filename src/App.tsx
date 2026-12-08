@@ -3,8 +3,6 @@ import {
   Activity,
   ArrowUpLeft,
   Bell,
-  Check,
-  CheckCircle2,
   ChevronDown,
   ChevronLeft,
   CloudSun,
@@ -14,20 +12,18 @@ import {
   Radio,
   RefreshCw,
   Search,
-  ShieldCheck,
   Signal,
   Thermometer,
   Truck,
 } from "lucide-react";
 import MapPanel from "./components/MapPanel";
-import { demoIncidents, demoVehicles } from "./data/demo";
+import { demoVehicles } from "./data/demo";
 import { createTelemetryClient } from "./services/telemetry";
 import { fetchCurrentWeather, formatPersianNumber, formatWindDirection } from "./services/weather";
 import type { WeatherReading, WeatherStatus } from "./services/weather";
 import type {
   ConnectionState,
   FireVehicle,
-  Incident,
   VehicleStatus,
 } from "./types";
 
@@ -150,127 +146,6 @@ function Header({
         </div>
       </div>
     </header>
-  );
-}
-
-function IncidentsRail({
-  incidents,
-  vehicles,
-  onAcknowledge,
-}: {
-  incidents: Incident[];
-  vehicles: FireVehicle[];
-  onAcknowledge: (id: string) => void;
-}) {
-  const activeCount = incidents.filter(
-    (incident) => incident.status !== "resolved",
-  ).length;
-  const urgentCount = incidents.filter(
-    (incident) =>
-      incident.priority === "critical" && incident.status === "active",
-  ).length;
-  return (
-    <aside className="operations-rail panel">
-      <div className="rail-heading">
-        <div>
-          <span className="eyebrow">پایش عملیاتی</span>
-          <h2>رخدادها</h2>
-        </div>
-        <span className="count-badge">
-          {activeCount.toLocaleString("fa-IR")} فعال
-        </span>
-      </div>
-      <div className="incident-summary">
-        <div className="summary-number">
-          <b>{activeCount.toLocaleString("fa-IR")}</b>
-          <span>رخداد باز</span>
-        </div>
-        <div className="summary-divider" />
-        <div className="summary-number">
-          <b>{urgentCount.toLocaleString("fa-IR")}</b>
-          <span>نیازمند اقدام</span>
-        </div>
-      </div>
-      <div className="section-line">
-        <span>فهرست رخدادها</span>
-        <button type="button" className="subtle-button">
-          مشاهدهٔ همه <ChevronLeft size={13} />
-        </button>
-      </div>
-      <div className="incidents-list">
-        {incidents.map((incident) => (
-          <article
-            className={`incident-card priority-${incident.priority} ${incident.status === "resolved" ? "incident-resolved" : ""}`}
-            key={incident.id}
-          >
-            <div className="incident-topline">
-              <span className="incident-priority">
-                <i />
-                {incident.priority === "critical"
-                  ? "فوری"
-                  : incident.priority === "high"
-                    ? "بالا"
-                    : "عادی"}
-              </span>
-              <time>{incident.time}</time>
-            </div>
-            <h3>{incident.title}</h3>
-            <p>
-              <MapPin size={12} />
-              {incident.location}
-            </p>
-            <div className="incident-bottom">
-              <span className="incident-id">{incident.code}</span>
-              {incident.status === "active" ? (
-                <button
-                  className="ack-button"
-                  type="button"
-                  onClick={() => onAcknowledge(incident.id)}
-                >
-                  <Check size={13} /> تأیید دریافت
-                </button>
-              ) : (
-                <span className="acknowledged">
-                  <CheckCircle2 size={13} /> دریافت شد
-                </span>
-              )}
-            </div>
-          </article>
-        ))}
-      </div>
-      <div className="operation-readiness">
-        <div className="readiness-heading">
-          <ShieldCheck size={16} />
-          <span>آمادگی ناوگان</span>
-          <b>
-            {Math.round(
-              (vehicles.filter((vehicle) => vehicle.status === "available")
-                .length /
-                Math.max(vehicles.length, 1)) *
-                100,
-            ).toLocaleString("fa-IR")}
-            ٪
-          </b>
-        </div>
-        <div className="readiness-track">
-          <span
-            style={{
-              width: `${Math.round((vehicles.filter((vehicle) => vehicle.status === "available").length / Math.max(vehicles.length, 1)) * 100)}%`,
-            }}
-          />
-        </div>
-        <small>
-          {vehicles
-            .filter((vehicle) => vehicle.status === "available")
-            .length.toLocaleString("fa-IR")}{" "}
-          واحد از {vehicles.length.toLocaleString("fa-IR")} واحد آماده‌به‌کار
-        </small>
-      </div>
-      <div className="rail-footnote">
-        <span className="amber-dot" /> داده‌های رخداد در نسخهٔ نمایشی ثبت پایدار
-        نمی‌شوند.
-      </div>
-    </aside>
   );
 }
 
@@ -422,7 +297,6 @@ function App() {
   const [vehicles, setVehicles] = useState<FireVehicle[]>(demoVehicles);
   const [connection, setConnection] = useState<ConnectionState>("demo");
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [incidents, setIncidents] = useState<Incident[]>(demoIncidents);
   const [now, setNow] = useState(() => new Date());
   const [weather, setWeather] = useState<WeatherReading | null>(null);
   const [weatherStatus, setWeatherStatus] = useState<WeatherStatus>("loading");
@@ -477,13 +351,6 @@ function App() {
       setNow(new Date());
     }
   };
-  const acknowledge = (id: string) =>
-    setIncidents((current) =>
-      current.map((incident) =>
-        incident.id === id ? { ...incident, status: "acknowledged" } : incident,
-      ),
-    );
-
   return (
     <div className="app-shell">
       <Header
@@ -521,11 +388,6 @@ function App() {
         </div>
       </div>
       <main className="main-grid">
-        <IncidentsRail
-          incidents={incidents}
-          vehicles={vehicles}
-          onAcknowledge={acknowledge}
-        />
         <MapPanel
           vehicles={vehicles}
           selectedId={selectedId}
